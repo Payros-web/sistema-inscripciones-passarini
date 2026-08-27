@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Integral de Gestión - Instituto Superior Ing. Ricardo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="portada-container">
+        <header class="header-sistema">
+            <p style="text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 5px;">
+                <i class="fa-solid fa-graduation-cap"></i> Educación Superior
+            </p>
+            <h1>Sistema Integral de Trayectorias Educativas</h1>
+            <h2>Instituto Superior Ing. Ricardo Passarini Iriarte</h2>
+
+            <button id="theme-toggle" class="theme-toggle-btn" type="button">
+                <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
+            </button>
+        </header>
+
+        <main class="card-ingreso">
+            <h3 style="margin-bottom: 8px;">¡Bienvenido al Portal del Sistema!</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 25px;">
+                Seleccioná el perfil correspondiente para gestionar la inscripción a exámenes o acceder a los listados docentes:
+            </p>
+
+            <div class="grid-accesos">
+                <a href="inscripcion.html" class="card-acceso">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <h4>Inscripción a Exámenes</h4>
+                    <p>Portal exclusivo para alumnos inscriptos</p>
+                </a>
+
+                <a href="login.html" class="card-acceso">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h4>Acceso Docentes / Listados</h4>
+                    <p>Gestión de actas y exportación de planillas</p>
+                </a>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 Instituto Superior Ing. Ricardo Passarini Iriarte — Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        const themeBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        actualizarBotonTema(currentTheme);
+
+        themeBtn.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            actualizarBotonTema(theme);
+        });
+
+        function actualizarBotonTema(theme) {
+            themeBtn.innerHTML = theme === 'dark' 
+                ? '<i class="fa-solid fa-sun"></i> <span>Modo Claro</span>' 
+                : '<i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>';
+        }
+    </script>
+</body>
+</html>

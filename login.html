@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Docente — Instituto Superior Ing. Ricardo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="portada-container" style="max-width: 480px;">
+        <header class="header-sistema">
+            <a href="index.html" class="btn-volver">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+            </a>
+            <h1 style="margin-top: 15px;">Acceso Docente</h1>
+            <h2>Ingreso al Panel de Gestión</h2>
+
+            <button id="theme-toggle" class="theme-toggle-btn" type="button">
+                <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
+            </button>
+        </header>
+
+        <main class="card-ingreso">
+            <form id="form-login">
+                <div class="form-grupo">
+                    <label for="usuario"><i class="fa-solid fa-user"></i> Usuario / DNI</label>
+                    <input type="text" id="usuario" placeholder="Ingrese su usuario" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+                </button>
+            </form>
+        </main>
+
+        <footer>
+            <p>© 2026 Instituto Superior Ing. Ricardo Passarini Iriarte</p>
+        </footer>
+    </div>
+
+    <script>
+        const themeBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        actualizarBotonTema(currentTheme);
+
+        themeBtn.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            actualizarBotonTema(theme);
+        });
+
+        function actualizarBotonTema(theme) {
+            themeBtn.innerHTML = theme === 'dark' 
+                ? '<i class="fa-solid fa-sun"></i> <span>Modo Claro</span>' 
+                : '<i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>';
+        }
+
+        document.getElementById('form-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            Swal.fire({
+                icon: 'success',
+                title: '¡Sesión Iniciada!',
+                text: 'Redirigiendo al panel...',
+                timer: 1000,
+                showConfirmButton: false
+            }).then(() => {
+                window.location.href = './panel-profesor.html';
+            });
+        });
+    </script>
+</body>
+</html>

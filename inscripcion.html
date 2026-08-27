@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscripción a Exámenes — Instituto Superior Ing. Ricardo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="portada-container" style="max-width: 600px;">
+        <header class="header-sistema">
+            <a href="index.html" class="btn-volver">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+            </a>
+            <h1 style="margin-top: 15px;">Formulario de Inscripción</h1>
+            <h2>Mesa de Exámenes Finales y Recuperatorios</h2>
+
+            <button id="theme-toggle" class="theme-toggle-btn" type="button">
+                <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
+            </button>
+        </header>
+
+        <main class="card-ingreso">
+            <form id="form-inscripcion">
+                <div class="form-grupo">
+                    <label for="nombre"><i class="fa-solid fa-user"></i> Nombre Completo</label>
+                    <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="dni"><i class="fa-solid fa-id-card"></i> DNI / Documento</label>
+                    <input type="number" id="dni" placeholder="Sin puntos ni espacios" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="carrera"><i class="fa-solid fa-graduation-cap"></i> Carrera</label>
+                    <select id="carrera" required>
+                        <option value="" disabled selected>Seleccioná tu carrera...</option>
+                        <option value="Tecnicatura Superior en Desarrollo de Software">Tecnicatura Superior en Desarrollo de Software</option>
+                        <option value="Tecnicatura Superior en Enfermería">Tecnicatura Superior en Enfermería</option>
+                        <option value="Tecnicatura Superior en Gestión Industrial">Tecnicatura Superior en Gestión Industrial</option>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="materia"><i class="fa-solid fa-book"></i> Materia a rendir</label>
+                    <input type="text" id="materia" placeholder="Ej: Programación I" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="modalidad"><i class="fa-solid fa-list-check"></i> Tipo de Examen</label>
+                    <select id="modalidad" required>
+                        <option value="" disabled selected>Seleccioná el tipo de examen...</option>
+                        <option value="Examen Previa / Pendiente">Examen Previa / Pendiente</option>
+                        <option value="Recuperatorio (Sábados)">Recuperatorio (Sábados)</option>
+                        <option value="Examen Regular">Examen Regular</option>
+                        <option value="Examen Libre">Examen Libre</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-paper-plane"></i> Confirmar Inscripción
+                </button>
+            </form>
+        </main>
+
+        <footer>
+            <p>© 2026 Instituto Superior Ing. Ricardo Passarini Iriarte</p>
+        </footer>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://mfqtmxrcvjsmmdpicorh.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_iArLTFsaekoKMyd_37Wy4A_Cuqcyhdo';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const themeBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        actualizarBotonTema(currentTheme);
+
+        themeBtn.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            actualizarBotonTema(theme);
+        });
+
+        function actualizarBotonTema(theme) {
+            themeBtn.innerHTML = theme === 'dark' 
+                ? '<i class="fa-solid fa-sun"></i> <span>Modo Claro</span>' 
+                : '<i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>';
+        }
+
+        document.getElementById('form-inscripcion').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const datosAlumno = {
+                nombre: document.getElementById('nombre').value.trim(),
+                dni: document.getElementById('dni').value.trim(),
+                carrera: document.getElementById('carrera').value,
+                materia: document.getElementById('materia').value.trim(),
+                tipo_examen: document.getElementById('modalidad').value
+            };
+
+            Swal.fire({
+                title: 'Procesando inscripción...',
+                text: 'Guardando datos en el sistema',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            try {
+                const { data, error } = await _supabase
+                    .from('alumnos_inscriptos')
+                    .insert([datosAlumno]);
+
+                if (error) throw error;
+
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Inscripción Exitosa!',
+                    text: `Te inscribiste correctamente en ${datosAlumno.materia} (${datosAlumno.tipo_examen}).`,
+                    confirmButtonColor: '#2563eb'
+                });
+
+                document.getElementById('form-inscripcion').reset();
+
+            } catch (err) {
+                console.error(err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error al inscribir',
+                    text: 'Ocurrió un problema al guardar tu solicitud.',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
+        });
+    </script>
+</body>
+</html>

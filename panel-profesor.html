@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Docente - Instituto Superior Ing. Ricardo</title>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card-panel { max-width: 1050px; width: 100%; margin: 0 auto; }
+        .panel-header-acciones { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .btn-exportar { background-color: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.3s ease; }
+        .btn-exportar:hover { background-color: #15803d; }
+        .btn-logout { background-color: #ef4444; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .filtros-contenedor { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; background-color: var(--filter-bg); padding: 18px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .filtro-item { display: flex; flex-direction: column; text-align: left; }
+        .filtro-item label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; }
+        .filtro-item input, .filtro-item select { padding: 9px 12px; border: 1px solid var(--input-border); background-color: var(--input-bg); color: var(--input-text); border-radius: 6px; font-size: 0.9rem; outline: none; }
+        .tabla-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; background-color: var(--bg-card); text-align: left; }
+        thead { background-color: #0f172a; color: #ffffff; }
+        th, td { padding: 14px 16px; font-size: 0.9rem; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+        tbody tr:hover { background-color: var(--table-hover); }
+        .badge-modalidad { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; display: inline-block; }
+        .badge-parciales { background-color: #dbeafe; color: #1e40af; }
+        .badge-sabados { background-color: #dcfce7; color: #166534; }
+        .badge-regular { background-color: #fef3c7; color: #92400e; }
+        .badge-libre { background-color: #fee2e2; color: #991b1b; }
+        .btn-eliminar { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; }
+        .sin-resultados { text-align: center; padding: 30px; color: var(--text-secondary); font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="portada-container">
+        <header class="header-sistema">
+            <h1>Panel de Control Docente</h1>
+            <h2>Instituto Superior Ing. Ricardo Passarini Iriarte</h2>
+
+            <button id="theme-toggle" class="theme-toggle-btn" type="button">
+                <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
+            </button>
+        </header>
+
+        <main class="card-ingreso card-panel">
+            
+            <div class="panel-header-acciones">
+                <div style="text-align: left;">
+                    <h3 style="margin-bottom: 2px;">Gestión de Alumnos Inscriptos</h3>
+                    <p style="margin-bottom: 0; color: var(--text-secondary);">Conectado a Supabase en tiempo real</p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="btn-exportar" class="btn-exportar">
+                        <i class="fa-solid fa-file-excel"></i> Exportar a Excel (.xlsx)
+                    </button>
+                    <button id="btn-cerrar-sesion" class="btn-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de Filtros -->
+            <div class="filtros-contenedor">
+                <div class="filtro-item">
+                    <label for="buscar"><i class="fa-solid fa-magnifying-glass"></i> Buscar</label>
+                    <input type="text" id="buscar" placeholder="Nombre o DNI...">
+                </div>
+
+                <div class="filtro-item">
+                    <label for="filtro-materia"><i class="fa-solid fa-book"></i> Materia</label>
+                    <input type="text" id="filtro-materia" placeholder="Filtrar por materia...">
+                </div>
+
+                <div class="filtro-item">
+                    <label for="filtro-modalidad"><i class="fa-solid fa-filter"></i> Tipo de Examen</label>
+                    <select id="filtro-modalidad">
+                        <option value="">Todos los tipos</option>
+                        <option value="Examen Previa / Pendiente">Examen Previa / Pendiente</option>
+                        <option value="Recuperatorio (Sábados)">Recuperatorio (Sábados)</option>
+                        <option value="Examen Regular">Examen Regular</option>
+                        <option value="Examen Libre">Examen Libre</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabla de Datos -->
+            <div class="tabla-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Alumno</th>
+                            <th>DNI</th>
+                            <th>Materia</th>
+                            <th>Tipo de Examen</th>
+                            <th style="text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body">
+                        <!-- Carga dinámica desde la BD -->
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+
+        <footer>
+            <p>© 2026 Instituto Superior Ing. Ricardo Passarini Iriarte — Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <!-- SDK Supabase & SweetAlert2 & SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.min.js"></script>
+
+    <script>
+        const themeBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        actualizarBotonTema(currentTheme);
+
+        themeBtn.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            actualizarBotonTema(theme);
+        });
+
+        function actualizarBotonTema(theme) {
+            themeBtn.innerHTML = theme === 'dark' 
+                ? '<i class="fa-solid fa-sun"></i> <span>Modo Claro</span>' 
+                : '<i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>';
+        }
+
+        const SUPABASE_URL = 'https://mfqtmxrcvjsmmdpicorh.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_iArLTFsaekoKMyd_37Wy4A_Cuqcyhdo';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const tablaBody = document.getElementById('tabla-body');
+        const inputBuscar = document.getElementById('buscar');
+        const inputMateria = document.getElementById('filtro-materia');
+        const selectModalidad = document.getElementById('filtro-modalidad');
+
+        let inscriptos = [];
+        let datosFiltradosActuales = [];
+
+        async function cargarInscriptosDeSupabase() {
+            tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados">Cargando datos en tiempo real...</td></tr>`;
+
+            try {
+                const { data, error } = await _supabase
+                    .from('alumnos_inscriptos')
+                    .select('*')
+                    .order('id', { ascending: false });
+
+                if (error) throw error;
+
+                inscriptos = data || [];
+                aplicarFiltros();
+            } catch (err) {
+                console.error(err);
+                tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados" style="color:red;">Error al conectar con la base de datos.</td></tr>`;
+            }
+        }
+
+        function obtenerEstiloBadge(modalidad) {
+            if (modalidad.includes('Previa')) return 'badge-parciales';
+            if (modalidad.includes('Sábados')) return 'badge-sabados';
+            if (modalidad.includes('Regular')) return 'badge-regular';
+            return 'badge-libre';
+        }
+
+        function renderizarTabla(datos) {
+            datosFiltradosActuales = datos;
+            if (datos.length === 0) {
+                tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados">No se encontraron registros de alumnos.</td></tr>`;
+                return;
+            }
+
+            tablaBody.innerHTML = datos.map(alumno => {
+                const tipoExamen = alumno.tipo_examen || alumno.modalidad || '-';
+                const badgeClass = obtenerEstiloBadge(tipoExamen);
+                const fechaLegible = alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-';
+                
+                return `
+                    <tr>
+                        <td>${fechaLegible}</td>
+                        <td><strong>${alumno.nombre}</strong></td>
+                        <td>${alumno.dni}</td>
+                        <td>${alumno.carrera || '-'}</td>
+                        <td>${alumno.materia}</td>
+                        <td><span class="badge-modalidad ${badgeClass}">${tipoExamen}</span></td>
+                        <td style="text-align: center;">
+                            <button class="btn-eliminar" onclick="eliminarInscripto(${alumno.id})" title="Eliminar registro">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function aplicarFiltros() {
+            const textoBuscar = inputBuscar.value.toLowerCase();
+            const textoMateria = inputMateria.value.toLowerCase();
+            const modalidadSeleccionada = selectModalidad.value;
+
+            const datosFiltrados = inscriptos.filter(alumno => {
+                const coincideBusqueda = (alumno.nombre || '').toLowerCase().includes(textoBuscar) || 
+                                          (alumno.dni || '').toString().includes(textoBuscar);
+                const coincideMateria = (alumno.materia || '').toLowerCase().includes(textoMateria);
+                const tipo = alumno.tipo_examen || alumno.modalidad || '';
+                const coincideModalidad = modalidadSeleccionada === '' || tipo === modalidadSeleccionada;
+
+                return coincideBusqueda && coincideMateria && coincideModalidad;
+            });
+
+            renderizarTabla(datosFiltrados);
+        }
+
+        window.eliminarInscripto = function(id) {
+            Swal.fire({
+                title: '¿Eliminar registro?',
+                text: 'Esta acción no se puede deshacer.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Sí, borrar',
+                cancelButtonText: 'Cancelar'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const { error } = await _supabase.from('alumnos_inscriptos').delete().eq('id', id);
+                    if (!error) {
+                        Swal.fire({ icon: 'success', title: 'Registro eliminado', timer: 1500, showConfirmButton: false });
+                        cargarInscriptosDeSupabase();
+                    } else {
+                        Swal.fire('Error', 'No se pudo eliminar el registro.', 'error');
+                    }
+                }
+            });
+        };
+
+        document.getElementById('btn-exportar').addEventListener('click', function() {
+            if (datosFiltradosActuales.length === 0) {
+                Swal.fire('Sin datos', 'No hay registros para exportar.', 'info');
+                return;
+            }
+
+            const excelData = [
+                ["Instituto Superior Ing. Ricardo Passarini Iriarte — Listado de Inscriptos"],
+                ["Reporte generado el: " + new Date().toLocaleDateString('es-AR')],
+                [],
+                ["Fecha", "Nombre y Apellido", "DNI", "Carrera", "Materia", "Tipo de Examen"]
+            ];
+
+            datosFiltradosActuales.forEach(alumno => {
+                excelData.push([
+                    alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-',
+                    alumno.nombre,
+                    Number(alumno.dni),
+                    alumno.carrera || '-',
+                    alumno.materia,
+                    alumno.tipo_examen || alumno.modalidad || '-'
+                ]);
+            });
+
+            excelData.push([]);
+            excelData.push(["TOTAL DE ALUMNOS", "", "", "", "", datosFiltradosActuales.length]);
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+            ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 15 }, { wch: 35 }, { wch: 32 }, { wch: 25 }];
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+                { s: { r: excelData.length - 1, c: 0 }, e: { r: excelData.length - 1, c: 4 } }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Inscriptos");
+            XLSX.writeFile(wb, `Inscriptos_Examenes_${new Date().toLocaleDateString('es-AR').replaceAll('/', '-')}.xlsx`);
+        });
+
+        inputBuscar.addEventListener('input', aplicarFiltros);
+        inputMateria.addEventListener('input', aplicarFiltros);
+        selectModalidad.addEventListener('change', aplicarFiltros);
+
+        document.getElementById('btn-cerrar-sesion').addEventListener('click', function() {
+            Swal.fire({
+                title: '¿Cerrar sesión?',
+                text: 'Volverás a la página principal.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Salir',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = 'index.html';
+                }
+            });
+        });
+
+        cargarInscriptosDeSupabase();
+    </script>
+</body>
+</html>
