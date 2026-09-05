@@ -78,17 +78,27 @@
 
                 <div class="filtro-item">
                     <label for="filtro-materia"><i class="fa-solid fa-book"></i> Materia</label>
-                    <input type="text" id="filtro-materia" placeholder="Filtrar por materia...">
+                    <select id="filtro-materia">
+                        <option value="">Todas las materias</option>
+                        <option value="Matemática">Matemática</option>
+                        <option value="Biología">Biología</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Geografía">Geografía</option>
+                        <option value="Lengua y Literatura">Lengua y Literatura</option>
+                        <option value="Física">Física</option>
+                        <option value="Química">Química</option>
+                        <option value="Inglés">Inglés</option>
+                    </select>
                 </div>
 
                 <div class="filtro-item">
                     <label for="filtro-modalidad"><i class="fa-solid fa-filter"></i> Tipo de Examen</label>
                     <select id="filtro-modalidad">
                         <option value="">Todos los tipos</option>
-                        <option value="Examen Previa / Pendiente">Examen Previa / Pendiente</option>
-                        <option value="Recuperatorio (Sábados)">Recuperatorio (Sábados)</option>
-                        <option value="Examen Regular">Examen Regular</option>
-                        <option value="Examen Libre">Examen Libre</option>
+                        <option value="Previas por parciales">Previas por parciales</option>
+                        <option value="Examen regular">Examen regular</option>
+                        <option value="Examen libre">Examen libre</option>
+                        <option value="Recuperatorio">Recuperatorio</option>
                     </select>
                 </div>
             </div>
@@ -102,6 +112,7 @@
                             <th>Alumno</th>
                             <th>DNI</th>
                             <th>Materia</th>
+                            <th>Nivel / Año</th>
                             <th>Tipo de Examen</th>
                             <th style="text-align: center;">Acción</th>
                         </tr>
@@ -150,7 +161,7 @@
 
         const tablaBody = document.getElementById('tabla-body');
         const inputBuscar = document.getElementById('buscar');
-        const inputMateria = document.getElementById('filtro-materia');
+        const selectMateria = document.getElementById('filtro-materia');
         const selectModalidad = document.getElementById('filtro-modalidad');
 
         let inscriptos = [];
@@ -176,9 +187,9 @@
         }
 
         function obtenerEstiloBadge(modalidad) {
-            if (modalidad.includes('Previa')) return 'badge-parciales';
-            if (modalidad.includes('Sábados')) return 'badge-sabados';
-            if (modalidad.includes('Regular')) return 'badge-regular';
+            if (modalidad.includes('parciales') || modalidad.includes('Previa')) return 'badge-parciales';
+            if (modalidad.includes('Recuperatorio') || modalidad.includes('Sábados')) return 'badge-sabados';
+            if (modalidad.includes('regular') || modalidad.includes('Regular')) return 'badge-regular';
             return 'badge-libre';
         }
 
@@ -193,14 +204,15 @@
                 const tipoExamen = alumno.tipo_examen || alumno.modalidad || '-';
                 const badgeClass = obtenerEstiloBadge(tipoExamen);
                 const fechaLegible = alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-';
+                const nivelAlumno = alumno.carrera || alumno.nivel || '-';
                 
                 return `
                     <tr>
                         <td>${fechaLegible}</td>
                         <td><strong>${alumno.nombre}</strong></td>
                         <td>${alumno.dni}</td>
-                        <td>${alumno.carrera || '-'}</td>
-                        <td>${alumno.materia}</td>
+                        <td>${alumno.materia || '-'}</td>
+                        <td>${nivelAlumno}</td>
                         <td><span class="badge-modalidad ${badgeClass}">${tipoExamen}</span></td>
                         <td style="text-align: center;">
                             <button class="btn-eliminar" onclick="eliminarInscripto(${alumno.id})" title="Eliminar registro">
@@ -214,13 +226,13 @@
 
         function aplicarFiltros() {
             const textoBuscar = inputBuscar.value.toLowerCase();
-            const textoMateria = inputMateria.value.toLowerCase();
+            const materiaSeleccionada = selectMateria.value.toLowerCase();
             const modalidadSeleccionada = selectModalidad.value;
 
             const datosFiltrados = inscriptos.filter(alumno => {
                 const coincideBusqueda = (alumno.nombre || '').toLowerCase().includes(textoBuscar) || 
                                           (alumno.dni || '').toString().includes(textoBuscar);
-                const coincideMateria = (alumno.materia || '').toLowerCase().includes(textoMateria);
+                const coincideMateria = materiaSeleccionada === '' || (alumno.materia || '').toLowerCase() === materiaSeleccionada;
                 const tipo = alumno.tipo_examen || alumno.modalidad || '';
                 const coincideModalidad = modalidadSeleccionada === '' || tipo === modalidadSeleccionada;
 
@@ -263,7 +275,7 @@
                 ["Instituto Superior Ing. Ricardo Passarini Iriarte — Listado de Inscriptos"],
                 ["Reporte generado el: " + new Date().toLocaleDateString('es-AR')],
                 [],
-                ["Fecha", "Nombre y Apellido", "DNI", "Carrera", "Materia", "Tipo de Examen"]
+                ["Fecha", "Nombre y Apellido", "DNI", "Materia", "Nivel / Año", "Tipo de Examen"]
             ];
 
             datosFiltradosActuales.forEach(alumno => {
@@ -271,8 +283,8 @@
                     alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-',
                     alumno.nombre,
                     Number(alumno.dni),
-                    alumno.carrera || '-',
-                    alumno.materia,
+                    alumno.materia || '-',
+                    alumno.carrera || alumno.nivel || '-',
                     alumno.tipo_examen || alumno.modalidad || '-'
                 ]);
             });
@@ -283,7 +295,7 @@
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 
-            ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 15 }, { wch: 35 }, { wch: 32 }, { wch: 25 }];
+            ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 15 }, { wch: 25 }, { wch: 20 }, { wch: 25 }];
             ws['!merges'] = [
                 { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
                 { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
@@ -291,11 +303,11 @@
             ];
 
             XLSX.utils.book_append_sheet(wb, ws, "Inscriptos");
-            XLSX.writeFile(wb, `Inscriptos_Examenes_${new Date().toLocaleDateString('es-AR').replaceAll('/', '-')}.xlsx`);
+            XLSX.writeFile(wb, `Inscriptos_Previas_${new Date().toLocaleDateString('es-AR').replaceAll('/', '-')}.xlsx`);
         });
 
         inputBuscar.addEventListener('input', aplicarFiltros);
-        inputMateria.addEventListener('input', aplicarFiltros);
+        selectMateria.addEventListener('change', aplicarFiltros);
         selectModalidad.addEventListener('change', aplicarFiltros);
 
         document.getElementById('btn-cerrar-sesion').addEventListener('click', function() {

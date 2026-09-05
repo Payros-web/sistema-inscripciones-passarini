@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscripción a Exámenes — Instituto Superior Ing. Ricardo</title>
+    <title>Inscripción a Previas por Parciales — Instituto Superior Ing. Ricardo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
                 <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
             </a>
             <h1 style="margin-top: 15px;">Formulario de Inscripción</h1>
-            <h2>Mesa de Exámenes Finales y Recuperatorios</h2>
+            <h2>Inscripción a Previas por Parciales</h2>
 
             <button id="theme-toggle" class="theme-toggle-btn" type="button">
                 <i class="fa-solid fa-moon"></i> <span>Modo Oscuro</span>
@@ -41,28 +41,40 @@
                 </div>
 
                 <div class="form-grupo">
-                    <label for="carrera"><i class="fa-solid fa-graduation-cap"></i> Carrera</label>
-                    <select id="carrera" required>
-                        <option value="" disabled selected>Seleccioná tu carrera...</option>
-                        <option value="Tecnicatura Superior en Desarrollo de Software">Tecnicatura Superior en Desarrollo de Software</option>
-                        <option value="Tecnicatura Superior en Enfermería">Tecnicatura Superior en Enfermería</option>
-                        <option value="Tecnicatura Superior en Gestión Industrial">Tecnicatura Superior en Gestión Industrial</option>
+                    <label for="materia"><i class="fa-solid fa-book"></i> Materia</label>
+                    <select id="materia" required>
+                        <option value="" disabled selected>Seleccioná la materia...</option>
+                        <option value="Matemática">Matemática</option>
+                        <option value="Biología">Biología</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Geografía">Geografía</option>
+                        <option value="Lengua y Literatura">Lengua y Literatura</option>
+                        <option value="Física">Física</option>
+                        <option value="Química">Química</option>
+                        <option value="Inglés">Inglés</option>
                     </select>
                 </div>
 
                 <div class="form-grupo">
-                    <label for="materia"><i class="fa-solid fa-book"></i> Materia a rendir</label>
-                    <input type="text" id="materia" placeholder="Ej: Programación I" required>
+                    <label for="nivel"><i class="fa-solid fa-layer-group"></i> Nivel / Año</label>
+                    <select id="nivel" required>
+                        <option value="" disabled selected>Seleccioná el nivel...</option>
+                        <option value="Nivel 1 (1.° Año)">Nivel 1 (1.° Año)</option>
+                        <option value="Nivel 2 (2.° Año)">Nivel 2 (2.° Año)</option>
+                        <option value="Nivel 3 (3.° Año)">Nivel 3 (3.° Año)</option>
+                        <option value="Nivel 4 (4.° Año)">Nivel 4 (4.° Año)</option>
+                        <option value="Nivel 5 (5.° Año)">Nivel 5 (5.° Año)</option>
+                    </select>
                 </div>
 
                 <div class="form-grupo">
                     <label for="modalidad"><i class="fa-solid fa-list-check"></i> Tipo de Examen</label>
                     <select id="modalidad" required>
                         <option value="" disabled selected>Seleccioná el tipo de examen...</option>
-                        <option value="Examen Previa / Pendiente">Examen Previa / Pendiente</option>
-                        <option value="Recuperatorio (Sábados)">Recuperatorio (Sábados)</option>
-                        <option value="Examen Regular">Examen Regular</option>
-                        <option value="Examen Libre">Examen Libre</option>
+                        <option value="Previas por parciales">Previas por parciales</option>
+                        <option value="Examen regular">Examen regular</option>
+                        <option value="Examen libre">Examen libre</option>
+                        <option value="Recuperatorio">Recuperatorio</option>
                     </select>
                 </div>
 
@@ -107,8 +119,8 @@
             const datosAlumno = {
                 nombre: document.getElementById('nombre').value.trim(),
                 dni: document.getElementById('dni').value.trim(),
-                carrera: document.getElementById('carrera').value,
-                materia: document.getElementById('materia').value.trim(),
+                materia: document.getElementById('materia').value,
+                carrera: document.getElementById('nivel').value, // Se mapea 'nivel' en el campo carrera para compatibilidad en la BD
                 tipo_examen: document.getElementById('modalidad').value
             };
 
