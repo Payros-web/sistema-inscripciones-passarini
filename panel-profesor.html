@@ -17,7 +17,7 @@
     <!-- Estilos -->
     <link rel="stylesheet" href="style.css">
     <style>
-        .card-panel { max-width: 1050px; width: 100%; margin: 0 auto; }
+        .card-panel { max-width: 1150px; width: 100%; margin: 0 auto; }
         .panel-header-acciones { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
         .btn-exportar { background-color: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.3s ease; }
         .btn-exportar:hover { background-color: #15803d; }
@@ -73,7 +73,7 @@
             <div class="filtros-contenedor">
                 <div class="filtro-item">
                     <label for="buscar"><i class="fa-solid fa-magnifying-glass"></i> Buscar</label>
-                    <input type="text" id="buscar" placeholder="Nombre o DNI...">
+                    <input type="text" id="buscar" placeholder="Nombre, DNI o Mail...">
                 </div>
 
                 <div class="filtro-item">
@@ -111,6 +111,7 @@
                             <th>Fecha</th>
                             <th>Alumno</th>
                             <th>DNI</th>
+                            <th>Email</th>
                             <th>Materia</th>
                             <th>Nivel / Año</th>
                             <th>Tipo de Examen</th>
@@ -168,7 +169,7 @@
         let datosFiltradosActuales = [];
 
         async function cargarInscriptosDeSupabase() {
-            tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados">Cargando datos en tiempo real...</td></tr>`;
+            tablaBody.innerHTML = `<tr><td colspan="8" class="sin-resultados">Cargando datos en tiempo real...</td></tr>`;
 
             try {
                 const { data, error } = await _supabase
@@ -182,7 +183,7 @@
                 aplicarFiltros();
             } catch (err) {
                 console.error(err);
-                tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados" style="color:red;">Error al conectar con la base de datos.</td></tr>`;
+                tablaBody.innerHTML = `<tr><td colspan="8" class="sin-resultados" style="color:red;">Error al conectar con la base de datos.</td></tr>`;
             }
         }
 
@@ -196,7 +197,7 @@
         function renderizarTabla(datos) {
             datosFiltradosActuales = datos;
             if (datos.length === 0) {
-                tablaBody.innerHTML = `<tr><td colspan="7" class="sin-resultados">No se encontraron registros de alumnos.</td></tr>`;
+                tablaBody.innerHTML = `<tr><td colspan="8" class="sin-resultados">No se encontraron registros de alumnos.</td></tr>`;
                 return;
             }
 
@@ -205,12 +206,14 @@
                 const badgeClass = obtenerEstiloBadge(tipoExamen);
                 const fechaLegible = alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-';
                 const nivelAlumno = alumno.carrera || alumno.nivel || '-';
+                const emailAlumno = alumno.email || '-';
                 
                 return `
                     <tr>
                         <td>${fechaLegible}</td>
                         <td><strong>${alumno.nombre}</strong></td>
                         <td>${alumno.dni}</td>
+                        <td>${emailAlumno}</td>
                         <td>${alumno.materia || '-'}</td>
                         <td>${nivelAlumno}</td>
                         <td><span class="badge-modalidad ${badgeClass}">${tipoExamen}</span></td>
@@ -231,7 +234,8 @@
 
             const datosFiltrados = inscriptos.filter(alumno => {
                 const coincideBusqueda = (alumno.nombre || '').toLowerCase().includes(textoBuscar) || 
-                                          (alumno.dni || '').toString().includes(textoBuscar);
+                                          (alumno.dni || '').toString().includes(textoBuscar) ||
+                                          (alumno.email || '').toLowerCase().includes(textoBuscar);
                 const coincideMateria = materiaSeleccionada === '' || (alumno.materia || '').toLowerCase() === materiaSeleccionada;
                 const tipo = alumno.tipo_examen || alumno.modalidad || '';
                 const coincideModalidad = modalidadSeleccionada === '' || tipo === modalidadSeleccionada;
@@ -275,7 +279,7 @@
                 ["Instituto Superior Ing. Ricardo Passarini Iriarte — Listado de Inscriptos"],
                 ["Reporte generado el: " + new Date().toLocaleDateString('es-AR')],
                 [],
-                ["Fecha", "Nombre y Apellido", "DNI", "Materia", "Nivel / Año", "Tipo de Examen"]
+                ["Fecha", "Nombre y Apellido", "DNI", "Email", "Materia", "Nivel / Año", "Tipo de Examen"]
             ];
 
             datosFiltradosActuales.forEach(alumno => {
@@ -283,6 +287,7 @@
                     alumno.created_at ? new Date(alumno.created_at).toLocaleDateString('es-AR') : '-',
                     alumno.nombre,
                     Number(alumno.dni),
+                    alumno.email || '-',
                     alumno.materia || '-',
                     alumno.carrera || alumno.nivel || '-',
                     alumno.tipo_examen || alumno.modalidad || '-'
@@ -290,16 +295,16 @@
             });
 
             excelData.push([]);
-            excelData.push(["TOTAL DE ALUMNOS", "", "", "", "", datosFiltradosActuales.length]);
+            excelData.push(["TOTAL DE ALUMNOS", "", "", "", "", "", datosFiltradosActuales.length]);
 
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 
-            ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 15 }, { wch: 25 }, { wch: 20 }, { wch: 25 }];
+            ws['!cols'] = [{ wch: 14 }, { wch: 28 }, { wch: 15 }, { wch: 28 }, { wch: 25 }, { wch: 20 }, { wch: 25 }];
             ws['!merges'] = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-                { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
-                { s: { r: excelData.length - 1, c: 0 }, e: { r: excelData.length - 1, c: 4 } }
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+                { s: { r: excelData.length - 1, c: 0 }, e: { r: excelData.length - 1, c: 5 } }
             ];
 
             XLSX.utils.book_append_sheet(wb, ws, "Inscriptos");

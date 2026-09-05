@@ -41,6 +41,11 @@
                 </div>
 
                 <div class="form-grupo">
+                    <label for="email"><i class="fa-solid fa-envelope"></i> Correo Electrónico</label>
+                    <input type="email" id="email" placeholder="ejemplo@correo.com" required>
+                </div>
+
+                <div class="form-grupo">
                     <label for="materia"><i class="fa-solid fa-book"></i> Materia</label>
                     <select id="materia" required>
                         <option value="" disabled selected>Seleccioná la materia...</option>
@@ -119,8 +124,9 @@
             const datosAlumno = {
                 nombre: document.getElementById('nombre').value.trim(),
                 dni: document.getElementById('dni').value.trim(),
+                email: document.getElementById('email').value.trim(),
                 materia: document.getElementById('materia').value,
-                carrera: document.getElementById('nivel').value, // Se mapea 'nivel' en el campo carrera para compatibilidad en la BD
+                carrera: document.getElementById('nivel').value,
                 tipo_examen: document.getElementById('modalidad').value
             };
 
